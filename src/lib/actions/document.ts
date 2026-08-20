@@ -4,8 +4,9 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
+import { EMPTY_DOC } from "@/lib/parse-import";
 
-const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
+
 
 class AccessError extends Error {}
 
@@ -22,18 +23,19 @@ async function assertAccess(documentId: string, userId: string) {
   return document;
 }
 
-export async function createDocument() {
+export async function createDocument(options?: { title?: string; content?: unknown }) {
   const user = await getCurrentUser();
 
   const document = await prisma.document.create({
     data: {
-      title: "Untitled document",
-      content: EMPTY_DOC,
+      title: options?.title?.trim() || "Untitled document",
+      content: (options?.content as Prisma.InputJsonValue) ?? EMPTY_DOC,
       ownerId: user.id,
     },
   });
 
-  revalidatePath("/documents");
+  revalidatePath("/");          
+  revalidatePath("/documents"); 
   return document;
 }
 

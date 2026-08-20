@@ -4,6 +4,7 @@ import { listAllUsers } from "@/lib/actions/auth";
 import { getCurrentUser } from "@/lib/auth";
 import { NewDocumentButton } from "@/components/sidebar/NewDocButton";
 import { UserSwitcher } from "@/components/sidebar/UserSwitcher";
+import { ImportButton } from "@/components/import/ImportButton";
 
 export default async function DashboardPage() {
   const currentUser = await getCurrentUser();
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <UserSwitcher currentUserId={currentUser.id} users={users} />
+          <ImportButton />
           <NewDocumentButton />
         </div>
       </div>
