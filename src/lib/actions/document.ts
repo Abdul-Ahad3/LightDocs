@@ -66,20 +66,39 @@ export async function renameDocument(documentId: string, title: string) {
   return updated;
 }
 
-export async function updateDocumentContent(documentId: string, content: unknown) {
+export async function updateDocumentContent(
+  documentId: string,
+  content: string
+) {
   const user = await getCurrentUser();
   const document = await assertAccess(documentId, user.id);
 
-  if (typeof content !== "object" || content === null) {
+  let parsedContent: unknown;
+
+  try {
+    parsedContent = JSON.parse(content);
+  } catch {
+    throw new Error("Invalid document content");
+  }
+
+  if (
+    typeof parsedContent !== "object" ||
+    parsedContent === null ||
+    Array.isArray(parsedContent)
+  ) {
     throw new Error("Invalid document content");
   }
 
   const updated = await prisma.document.update({
     where: { id: document.id },
-    data: { content: content as Prisma.InputJsonValue },
+    data: {
+      content: parsedContent as Prisma.InputJsonValue,
+    },
   });
 
-  return { updatedAt: updated.updatedAt };
+  return {
+    updatedAt: updated.updatedAt.toISOString(),
+  };
 }
 
 export async function listOwnedDocuments() {
