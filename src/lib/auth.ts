@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
-import { prisma } from "@/lib/db"
+import { prisma } from "@/lib/db";
 
-const COOKIE_NAME = "currentUserId";
+export const COOKIE_NAME = "currentUserId";
 
 export async function getCurrentUser() {
   const cookieStore = await cookies();
@@ -13,7 +13,6 @@ export async function getCurrentUser() {
 
   if (user) return user;
 
-  // fallback: first seeded user, so the app never renders in a "no user" state
   const fallback = await prisma.user.findFirstOrThrow({ orderBy: { createdAt: "asc" } });
   return fallback;
 }

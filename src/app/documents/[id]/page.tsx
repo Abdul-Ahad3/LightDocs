@@ -1,10 +1,25 @@
+import Link from "next/link";
 import { getDocument } from "@/lib/actions/document";
 import { Editor } from "@/components/editor/Editor";
 import { ShareButton } from "@/components/share/ShareButton";
 
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const document = await getDocument(id);
+
+  let document;
+  try {
+    document = await getDocument(id);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Something went wrong.";
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <p className="mb-4 text-sm text-gray-600">{message}</p>
+        <Link href="/" className="text-sm text-gray-900 underline">
+          Back to your documents
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl py-8">
